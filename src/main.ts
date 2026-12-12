@@ -1,4 +1,5 @@
-import { Configuration, Dataset, HttpCrawler, log, Sitemap, LogLevel } from 'crawlee'
+import { FetchHttpClient } from '@crawlee/http-client'
+import { Configuration, Dataset, HttpCrawler, log, Sitemap, LogLevel, serviceLocator } from 'crawlee'
 import { readFile } from 'fs/promises'
 import pick from 'lodash/pick.js'
 import { router } from './routes.js'
@@ -21,27 +22,24 @@ const config: Record<string, any> = JSON.parse(configContents)
 const crawlerContext: Pick<typeof config, typeof contextKeys[number]> = pick(config, contextKeys)
 const crawlerConfig: Pick<typeof config, typeof configKeys[number]> = pick(config, configKeys)
 
-const globalConfig = Configuration.getGlobalConfig()
-for (const [key, value] of Object.entries(crawlerConfig)) {
-  globalConfig.set(key as any, value)
-}
-globalConfig.set('logLevel', LogLevel.DEBUG)
+// Configuration is immutable in Crawlee v4, so replace the global instance.
+serviceLocator.setConfiguration(new Configuration({
+  ...crawlerConfig,
+  logLevel: LogLevel.DEBUG
+}))
 
 const crawler = new HttpCrawler({
   ...crawlerContext,
   maxRequestsPerCrawl: crawlerContext.maxRequestsPerCrawl === null ? undefined : crawlerContext.maxRequestsPerCrawl,
 
-  preNavigationHooks: [
-    (_crawlingContext, gotOptions) => {
-      // Disable HTTP/2 to prevent GOAWAY and NGHTTP2_REFUSED_STREAM multiplexing issues
-      gotOptions.http2 = false
-    }
-  ],
+  // Use the native fetch client (HTTP/1.1) rather than the default impit client,
+  // to prevent HTTP/2 GOAWAY and REFUSED_STREAM multiplexing issues.
+  httpClient: new FetchHttpClient(),
 
   requestHandler: router,
-  failedRequestHandler ({ request, err }) {
+  failedRequestHandler ({ request }, err) {
     log.warning(`Request ${request.url} failed!`)
-    if (err !== undefined && err !== null) { log.warning(String(err)) }
+    log.warning(String(err))
   },
 
   additionalMimeTypes: ['*/*']
