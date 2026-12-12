@@ -1,9 +1,8 @@
 import { InternalHttpCrawlingContext, Request } from 'crawlee'
-import { IncomingHttpHeaders } from 'http'
 
 export interface StoredBaseData {
   url: string
-  headers: IncomingHttpHeaders
+  headers: Record<string, string>
   mimeType: string
   size: number
 }

@@ -29,10 +29,11 @@ const handlers = new Map<string, Handler>([
 export const router = createHttpRouter()
 
 router.addDefaultHandler(async (context) => {
-  const { request, response, log, crawler, body, parseWithCheerio, pushData } = context
+  const { request, response, log, body, parseWithCheerio, pushData, addRequests } = context
 
   let contentType = 'application/octet-stream'
-  const rawContentType = response.headers['content-type']
+  const rawContentType = response.headers.get('content-type')
+  const headers = Object.fromEntries(response.headers.entries())
   if (rawContentType !== undefined && rawContentType !== null) {
     try {
       contentType = parse(String(rawContentType)).type
@@ -47,12 +48,12 @@ router.addDefaultHandler(async (context) => {
   if (handler != null) {
     const handledContent = await handler(request, body, parseWithCheerio)
     if (handledContent.links.length > 0) {
-      await crawler.addRequests(handledContent.links)
+      await addRequests(handledContent.links)
     }
     await pushData({
       ...handledContent.data,
       url: request.loadedUrl !== '' ? request.loadedUrl : request.url,
-      headers: response.headers,
+      headers,
       mimeType: contentType,
       size: body.length
     })
@@ -64,7 +65,7 @@ router.addDefaultHandler(async (context) => {
     await pushData({
       ...handledContent.data,
       url: request.loadedUrl !== '' ? request.loadedUrl : request.url,
-      headers: response.headers,
+      headers,
       mimeType: contentType,
       size: body.length
     })
