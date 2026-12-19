@@ -14,9 +14,9 @@
     "@apify/tsconfig": "^0.2.0",
     "@types/content-type": "^1.1.9",
     "@types/lodash": "^4.17.28",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "ts-standard": "^12.0.2",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^5.7.0"
   },
   "scripts": {
