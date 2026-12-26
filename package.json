@@ -5,9 +5,9 @@
   "type": "module",
   "description": "Website scraper",
   "dependencies": {
-    "@crawlee/http-client": "^4.0.1",
+    "@crawlee/http-client": "^4.0.2",
     "content-type": "^1.0.5",
-    "crawlee": "^4.0.1",
+    "crawlee": "^4.0.2",
     "lodash": "^4.18.1"
   },
   "devDependencies": {
